@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steno MC Sellers — Capes, Accounts & Nitro</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green:#00ff41; --green-dim:#00b32d; --dark:#0a0a0a; --darker:#050505;
+  --card-bg:#0d180d; --border:#1a3a1a; --accent:#39ff14;
+  --text:#c8ffc8; --text-dim:#5a8a5a;
+  --gold:#ffd700; --purple:#b44fff; --red:#ff3333; --nitro:#7289da;
+  --copper:#e07b39;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+/* ── CUSTOM CURSOR ── */
+.cursor-dot{
+  width:10px;height:10px;background:var(--accent);
+  border-radius:50%;position:fixed;top:0;left:0;
+  pointer-events:none;z-index:99999;
+  transform:translate(-50%,-50%);
+  transition:background .2s;
+  box-shadow:0 0 8px var(--accent),0 0 16px var(--green-dim);
+}
+.cursor-ring{
+  width:36px;height:36px;
+  border:2px solid var(--accent);
+  border-radius:50%;position:fixed;top:0;left:0;
+  pointer-events:none;z-index:99998;
+  transform:translate(-50%,-50%);
+  transition:transform .12s ease,width .2s,height .2s,border-color .2s;
+  opacity:.6;
+}
+body:hover .cursor-ring{opacity:1;}
+
+body{
+  background:var(--darker);color:var(--text);
+  font-family:'Rajdhani',sans-serif;font-size:17px;
+  overflow-x:hidden;cursor:none;
+}
+
+/* scanlines */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.05) 2px,rgba(0,0,0,.05) 4px);
+  pointer-events:none;z-index:9990;
+}
+/* pixel grid */
+body::after{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,255,65,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,65,.025) 1px,transparent 1px);
+  background-size:32px 32px;pointer-events:none;z-index:0;
+}
+
+/* ── PAGE SYSTEM ── */
+.page{display:none;animation:fadeIn .35s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:500;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  padding:12px 36px;
+  background:rgba(5,5,5,.95);
+  border-bottom:2px solid var(--green-dim);
+  backdrop-filter:blur(10px);
+  box-shadow:0 0 28px rgba(0,255,65,.15);
+}
+.logo{
+  font-family:'Press Start 2P',monospace;font-size:11px;
+  color:var(--accent);text-shadow:0 0 12px var(--accent);
+  letter-spacing:1px;cursor:pointer;
+}
+.logo span{color:var(--gold);}
+.nav-links{list-style:none;display:flex;gap:4px;flex-wrap:wrap;align-items:center;}
+.nav-links li a, .nav-links li button{
+  text-decoration:none;color:var(--text-dim);
+  font-weight:700;font-size:13px;letter-spacing:.5px;text-transform:uppercase;
+  padding:7px 12px;border-radius:3px;border:none;background:transparent;
+  cursor:none;transition:all .2s;font-family:'Rajdhani',sans-serif;
+}
+.nav-links li a:hover,.nav-links li button:hover,.nav-links li a.active{
+  color:var(--accent);background:rgba(57,255,20,.08);
+  text-shadow:0 0 8px var(--accent);
+}
+.nav-dc{background:var(--nitro)!important;color:#fff!important;border-radius:4px!important;}
+.nav-dc:hover{filter:brightness(1.25);text-shadow:none!important;}
+
+/* currency bar */
+.currency-bar{
+  position:relative;z-index:1;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 20px;
+  background:rgba(0,255,65,.04);
+  border-bottom:1px solid var(--border);
+  flex-wrap:wrap;
+}
+.currency-bar span{color:var(--text-dim);font-size:14px;font-weight:700;letter-spacing:1px;}
+.cur-btn{
+  padding:5px 14px;border:2px solid var(--border);border-radius:3px;
+  background:transparent;color:var(--text-dim);font-family:'Rajdhani',sans-serif;
+  font-size:13px;font-weight:700;cursor:none;transition:all .2s;
+}
+.cur-btn.active,.cur-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(57,255,20,.08);}
+
+/* ── MARQUEE ── */
+.marquee-wrap{
+  position:relative;z-index:1;overflow:hidden;
+  background:rgba(0,255,65,.04);
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:12px 0;
+}
+.marquee-inner{display:flex;gap:60px;animation:marquee 28s linear infinite;white-space:nowrap;}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+.marquee-item{font-family:'Press Start 2P',monospace;font-size:8px;color:var(--green-dim);}
+.marquee-item span{color:var(--gold);}
+
+/* ── SECTION ── */
+.section{position:relative;z-index:1;padding:56px 40px;max-width:1200px;margin:0 auto;}
+.section-title{font-family:'Press Start 2P',monospace;font-size:clamp(11px,2vw,17px);color:var(--accent);text-align:center;margin-bottom:8px;text-shadow:0 0 12px var(--accent);}
+.section-sub{text-align:center;color:var(--text-dim);font-size:16px;margin-bottom:40px;letter-spacing:1px;}
+.pixel-deco{font-size:44px;text-align:center;margin-bottom:18px;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.divider{width:100%;height:2px;background:linear-gradient(90deg,transparent,var(--green-dim),transparent);opacity:.4;}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:13px 26px;font-family:'Rajdhani',sans-serif;
+  font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:1px;
+  text-decoration:none;border:2px solid var(--accent);
+  color:var(--darker);background:var(--accent);border-radius:3px;
+  transition:all .2s;cursor:none;position:relative;overflow:hidden;
+}
+.btn::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:rgba(255,255,255,.15);transition:left .3s;}
+.btn:hover::after{left:100%;}
+.btn:hover{box-shadow:0 0 20px var(--accent),0 0 40px var(--green-dim);transform:translateY(-2px);}
+.btn-outline{background:transparent;color:var(--accent);}
+.btn-outline:hover{background:rgba(57,255,20,.1);}
+.btn-discord{border-color:var(--nitro);background:var(--nitro);color:#fff;}
+.btn-discord:hover{box-shadow:0 0 20px var(--nitro);}
+
+/* ── HERO ── */
+.hero{position:relative;z-index:1;text-align:center;padding:80px 20px 55px;}
+.hero-eyebrow{font-family:'VT323',monospace;font-size:22px;color:var(--green-dim);letter-spacing:6px;text-transform:uppercase;margin-bottom:16px;animation:blink 1s step-end infinite;}
+@keyframes blink{50%{opacity:0;}}
+.hero h1{font-family:'Press Start 2P',monospace;font-size:clamp(18px,3.5vw,34px);line-height:1.6;color:#fff;text-shadow:0 0 30px var(--green);margin-bottom:22px;animation:glow-pulse 3s ease-in-out infinite;}
+@keyframes glow-pulse{0%,100%{text-shadow:0 0 20px var(--green),0 0 40px var(--green-dim);}50%{text-shadow:0 0 40px var(--accent),0 0 80px var(--green);}}
+.hero h1 span{color:var(--gold);}
+.hero p{color:var(--text-dim);font-size:18px;max-width:520px;margin:0 auto 34px;line-height:1.6;}
+.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+
+/* discord live count */
+.dc-live{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:10px 20px;border:2px solid var(--nitro);border-radius:30px;
+  background:rgba(114,137,218,.1);color:#fff;font-weight:700;
+  font-size:15px;margin-top:18px;
+}
+.dc-live .dot{width:9px;height:9px;border-radius:50%;background:#43b581;box-shadow:0 0 8px #43b581;animation:pulse-dot 2s infinite;}
+@keyframes pulse-dot{0%,100%{transform:scale(1);}50%{transform:scale(1.4);}}
+.dc-live .dc-count{color:var(--nitro);font-family:'VT323',monospace;font-size:22px;}
+
+/* ── CARDS ── */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;}
+.card{
+  background:var(--card-bg);border:2px solid var(--border);border-radius:6px;
+  padding:26px 22px;transition:border-color .2s,box-shadow .2s,transform .2s;
+  position:relative;overflow:hidden;
+}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--card-accent,var(--green));opacity:0;transition:opacity .3s;}
+.card:hover{border-color:var(--card-accent,var(--green));box-shadow:0 0 30px rgba(0,255,65,.15);transform:translateY(-4px);}
+.card:hover::before{opacity:1;}
+.card-badge{display:inline-block;padding:4px 10px;font-family:'Press Start 2P',monospace;font-size:7px;border-radius:2px;margin-bottom:14px;background:var(--card-accent,var(--green));color:var(--darker);}
+.card-name{font-family:'Press Start 2P',monospace;font-size:11px;color:#fff;margin-bottom:18px;}
+.price-table{display:flex;flex-direction:column;gap:6px;margin-bottom:22px;}
+.price-row{display:flex;justify-content:space-between;align-items:center;font-size:14px;border-bottom:1px solid rgba(255,255,255,.04);padding-bottom:6px;}
+.price-row:last-child{border:none;}
+.price-currency{color:var(--text-dim);font-weight:600;}
+.price-value{color:var(--text);font-weight:700;font-family:'VT323',monospace;font-size:19px;}
+.buy-btn{width:100%;justify-content:center;padding:11px;font-size:14px;border-radius:3px;text-decoration:none;}
+
+/* cape themes */
+.cape-home{--card-accent:#00ff41;}
+.cape-copper{--card-accent:#e07b39;}
+.cape-menace{--card-accent:#ff3333;}
+.cape-purple{--card-accent:#b44fff;}
+
+/* ── BIG CARDS ── */
+.big-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px;}
+.big-card{
+  background:var(--card-bg);border:2px solid var(--border);border-radius:6px;
+  padding:30px 26px;transition:all .2s;position:relative;overflow:hidden;
+}
+.big-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--card-accent,var(--green));}
+.big-card:hover{border-color:var(--card-accent,var(--green));box-shadow:0 0 36px rgba(0,255,65,.1);transform:translateY(-4px);}
+.big-card-icon{font-size:38px;margin-bottom:12px;}
+.big-card-name{font-family:'Press Start 2P',monospace;font-size:10px;color:#fff;margin-bottom:8px;}
+.big-card-desc{color:var(--text-dim);font-size:14px;margin-bottom:18px;line-height:1.5;}
+
+/* nitro tabs */
+.nitro-tabs{display:flex;gap:8px;margin-bottom:18px;}
+.nitro-tab{flex:1;padding:8px;text-align:center;border:2px solid var(--border);border-radius:3px;cursor:none;font-weight:700;font-size:14px;transition:all .2s;color:var(--text-dim);background:transparent;font-family:'Rajdhani',sans-serif;}
+.nitro-tab.active{border-color:var(--nitro);color:var(--nitro);background:rgba(114,137,218,.1);}
+.nitro-prices{display:none;}
+.nitro-prices.active{display:flex;flex-direction:column;gap:6px;}
+
+/* ── CONTACT PAGE ── */
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px;margin-bottom:40px;}
+.contact-card{
+  background:var(--card-bg);border:2px solid var(--border);border-radius:6px;
+  padding:28px 24px;text-align:center;transition:all .2s;
+}
+.contact-card:hover{border-color:var(--card-accent,var(--green));transform:translateY(-4px);}
+.contact-icon{font-size:48px;margin-bottom:16px;}
+.contact-title{font-family:'Press Start 2P',monospace;font-size:11px;color:#fff;margin-bottom:10px;}
+.contact-desc{color:var(--text-dim);font-size:14px;line-height:1.6;margin-bottom:18px;}
+.contact-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:3px;font-size:14px;font-weight:700;text-decoration:none;text-transform:uppercase;letter-spacing:1px;border:2px solid;transition:all .2s;cursor:none;}
+
+/* ── FOOTER ── */
+footer{
+  position:relative;z-index:1;text-align:center;
+  padding:36px 20px;border-top:2px solid var(--border);
+  color:var(--text-dim);font-size:14px;
+}
+footer .logo-f{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--accent);display:block;margin-bottom:10px;}
+footer a{color:var(--nitro);text-decoration:none;}
+footer a:hover{text-decoration:underline;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:620px){
+  nav{padding:10px 16px;}
+  .section{padding:36px 16px;}
+  .hero{padding:50px 16px 36px;}
+  .nav-links li a,.nav-links li button{font-size:11px;padding:6px 8px;}
+}
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ══════════ NAV ══════════ -->
+<nav>
+  <div class="logo" onclick="showPage('home')">⛏ <span>Steno</span> MC Sellers</div>
+  <ul class="nav-links">
+    <li><button onclick="showPage('home')" id="nav-home" class="active">Home</button></li>
+    <li><button onclick="showPage('capes')" id="nav-capes">Capes</button></li>
+    <li><button onclick="showPage('java')" id="nav-java">Java</button></li>
+    <li><button onclick="showPage('nitro')" id="nav-nitro">Nitro</button></li>
+    <li><button onclick="showPage('credit')" id="nav-credit">Credit Card</button></li>
+    <li><button onclick="showPage('contact')" id="nav-contact">Contact</button></li>
+    <li><a href="https://discord.gg/ZQrmzTDk" target="_blank" class="nav-dc">🎮 Discord</a></li>
+  </ul>
+</nav>
+
+<!-- Currency Switcher -->
+<div class="currency-bar">
+  <span>💱 Currency:</span>
+  <button class="cur-btn active" onclick="setCurrency('INR','🇮🇳')">🇮🇳 INR</button>
+  <button class="cur-btn" onclick="setCurrency('PKR','🇵🇰')">🇵🇰 PKR</button>
+  <button class="cur-btn" onclick="setCurrency('BDT','🇧🇩')">🇧🇩 BDT</button>
+  <button class="cur-btn" onclick="setCurrency('USD','💵')">💵 USD</button>
+  <button class="cur-btn" onclick="setCurrency('LTC','🔷')">🔷 LTC</button>
+  <button class="cur-btn" onclick="setCurrency('OwO','🐧')">🐧 OwO</button>
+</div>
+
+<!-- Marquee -->
+<div class="marquee-wrap">
+  <div class="marquee-inner">
+    <span class="marquee-item">🧣 HOME CAPE <span>90 INR</span></span>
+    <span class="marquee-item">🟤 COPPER CAPE <span>150 INR</span></span>
+    <span class="marquee-item">🔴 MENACE CAPE <span>150 INR</span></span>
+    <span class="marquee-item">💜 PURPLE HEART <span>300 INR</span></span>
+    <span class="marquee-item">⛏ JAVA EDITION <span>500 INR</span></span>
+    <span class="marquee-item">💎 NITRO 1 MONTH <span>200 INR</span></span>
+    <span class="marquee-item">💳 CREDIT CARD <span>50 INR</span></span>
+    <span class="marquee-item">🧣 HOME CAPE <span>90 INR</span></span>
+    <span class="marquee-item">🟤 COPPER CAPE <span>150 INR</span></span>
+    <span class="marquee-item">🔴 MENACE CAPE <span>150 INR</span></span>
+    <span class="marquee-item">💜 PURPLE HEART <span>300 INR</span></span>
+    <span class="marquee-item">⛏ JAVA EDITION <span>500 INR</span></span>
+    <span class="marquee-item">💎 NITRO 1 MONTH <span>200 INR</span></span>
+    <span class="marquee-item">💳 CREDIT CARD <span>50 INR</span></span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     PAGE: HOME
+══════════════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-eyebrow">// WELCOME TO //</div>
+    <h1>⛏ <span>Steno</span> MC Sellers</h1>
+    <p>Your #1 source for Minecraft Capes, Java accounts, Discord Nitro Boosts & more. Instant delivery via Discord.</p>
+    <div class="hero-btns">
+      <button class="btn" onclick="showPage('capes')">🧣 Browse Capes</button>
+      <button class="btn btn-outline" onclick="showPage('java')">⚡ Java Edition</button>
+      <a href="https://discord.gg/ZQrmzTDk" target="_blank" class="btn btn-discord">🎮 Join Discord</a>
+    </div>
+    <div style="margin-top:22px;">
+      <div class="dc-live">
+        <div class="dot"></div>
+        <span>Discord Members:</span>
+        <span class="dc-count" id="dc-member-count">Loading...</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Quick product tiles on home -->
+  <div class="section">
+    <div class="section-title">WHAT WE SELL</div>
+    <div class="section-sub">Click any product to see full pricing</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;">
+      <div class="big-card" style="--card-accent:#00ff41;text-align:center;cursor:none;" onclick="showPage('capes')">
+        <div style="font-size:40px;margin-bottom:12px;">🧣</div>
+        <div class="big-card-name">MINECRAFT CAPES</div>
+        <div class="big-card-desc">4 types — from 90 INR</div>
+        <div style="color:var(--accent);font-weight:700;font-size:14px;">VIEW CAPES →</div>
+      </div>
+      <div class="big-card" style="--card-accent:#00ff41;text-align:center;cursor:none;" onclick="showPage('java')">
+        <div style="font-size:40px;margin-bottom:12px;">⛏️</div>
+        <div class="big-card-name">MINECRAFT JAVA</div>
+        <div class="big-card-desc">Official launcher — 500 INR</div>
+        <div style="color:var(--accent);font-weight:700;font-size:14px;">VIEW →</div>
+      </div>
+      <div class="big-card" style="--card-accent:#7289da;text-align:center;cursor:none;" onclick="showPage('nitro')">
+        <div style="font-size:40px;margin-bottom:12px;">💎</div>
+        <div class="big-card-name">DISCORD NITRO</div>
+        <div class="big-card-desc">1 Month / 1 Year plans</div>
+        <div style="color:var(--nitro);font-weight:700;font-size:14px;">VIEW →</div>
+      </div>
+      <div class="big-card" style="--card-accent:#ffd700;text-align:center;cursor:none;" onclick="showPage('credit')">
+        <div style="font-size:40px;margin-bottom:12px;">💳</div>
+        <div class="big-card-name">CREDIT CARD</div>
+        <div class="big-card-desc">Virtual card — 50 INR</div>
+        <div style="color:var(--gold);font-weight:700;font-size:14px;">VIEW →</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     PAGE: CAPES
+══════════════════════════════ -->
+<div class="page" id="page-capes">
+  <div class="section">
+    <div class="pixel-deco">🧣</div>
+    <div class="section-title">MINECRAFT CAPES</div>
+    <div class="section-sub">Click Purchase → DM us on Discord → Instant delivery!</div>
+    <div class="cards-grid">
+
+      <!-- Home Cape -->
+      <div class="card cape-home">
+        <div class="card-badge">STARTER</div>
+        <div class="card-name">HOME CAPE</div>
+        <div class="price-table" data-product="home-cape">
+          <div class="price-row"><span class="price-currency">🇮🇳 INR</span><span class="price-value dyn" data-inr="90" data-pkr="130" data-bdt="130" data-usd="1.5" data-ltc="1.5" data-owo="1M">90</span></div>
+        </div>
+        <a href="https://discord.gg/ZQrmzTDk" target="_blank" class="btn buy-btn" style="background:var(--green);border-color:var(--green);color:#000;">Purchase →</a>
+      </div>
+
+      <!-- Copper Cape -->
+      <div class="card cape-copper">
+        <div class="card-badge" style="background:#e07b39;color:#000;">COPPER</div>
+        <div class="card-name">COPPER CAPE</div>
+        <div class="price-table">
+          <div class="price-row"><span class="price-currency">🇮🇳 INR</span><span class="price-value dyn" data-inr="150" data-pkr="200" data-bdt="150" data-usd="1.7" data-ltc="1.7" data-owo="2M">150</span></div>
+        </div>
+        <a href="https://discord.gg/ZQrmzTDk" target="_blank" class="btn buy-btn" style="background:#e07b39;border-color:#e07b39;color:#000;">Purchase →</a>
+      </div>
+
+      <!-- Menace Cape -->
+      <div class="card cape-menace">
+        <div class="card-badge" style="background:#ff3333;color:#fff;">MENACE</div>
+        <div class="card-name">MENACE CAPE</div>
+        <div class="price-table">
+          <div class="price-row"><span class="price-currency">🇮🇳 INR</span><span class="price-value dyn" data-inr="150" data-pkr="200" data-bdt="150" data-usd="1.7" data-ltc="1.7" data-owo="2M">150</span></div>
+        </div>
+        <a href="https://discord.gg/ZQrmzTDk" target="_blank" class="btn buy-btn" style="background:#ff3333;border-color:#ff3333;color:#fff;">Purchase →</a>
+      </div>
+
+      <!-- Purple Heart Cape -->
+      <div class="card cape-purple">
+        <div class="card-badge" style="background:#b44fff;color:#fff;">PREMIUM</div>
+        <div class="card-name">PURPLE HEART</div>
+        <div class="price-table">
+          <div class="price-row"><span class="price-currency">🇮🇳 INR</span><span class="price-value dyn" data-inr="300" data-pkr="400" data-bdt="350" data-usd="3.7" data-ltc="3.7" data-owo="3M">300</span></div>
+        </div>
+        <a href="https://discord.gg/ZQrmzTDk" target="_blank" class="btn buy-btn" style="background:#b44fff;border-color:#b44fff;color:#fff;">Purchase →</a>
+      </div>
+
+    </div>
+    <!-- All prices table -->
+    <div style="margin-top:40px;background:var(--card-bg);border:2px solid var(--border);border-radius:6px;overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:15px;">
+        <thead>
+          <tr style="border-bottom:2px solid var(--border);">
+            <th style="padding:14px 18px;text-align:left;font-family:'Press Start 2P',monospace;font-size:8px;color:var(--text-dim);">CAPE</th>
+            <th style="padding:14px;color:var(--text-dim);font-size:13px;">🇮🇳 INR</th>
+            <th style="padding:14px;color:var(--text-dim);font-size:13px;">🇵🇰 PKR</th>
+            <th style="padding:14px;color:var(--text-dim);font-size:13px;">🇧🇩 BDT</th>
+            <th style="padding:14px;color:var(--text-dim);font-size:13px;">💵 USD</th>
+            <th style="padding:14px;color:var(--text-dim);font-size:13px;">🔷 LTC</th>
+            <th style="padding:14px;color:var(--text-dim);font-size:13px;">🐧 OwO</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:12px 18px;color:var(--accent);font-weight:700;">🏠 Home</td>
+            <td style="padding:12px;text-align:center;">90</td><td style="padding:12px;text-align:center;">130</td><td style="padding:12px;text-align:center;">130</td><td style="padding:12px;text-align:center;">1.5</td><td style="padding:12px;text-align:center;">1.5</td><td style="padding:12px;text-align:center;">1M</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:12px 18px;color:#e07b39;font-weight:700;">🟤 Copper</td>
+            <td style="padding:12px;text-align:center;">150</td><td style="padding:12px;text-align:center;">200</td><td style="padding:12px;text-align:center;">150</td><td style="padding:12px;text-align:center;">1.7</td><td style="padding:12px;text-align:center;">1.7</td><td style="padding:12px;text-align:center;">2M</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:12px 18px;color:#ff3333;font-weight:700;">🔴 Menace</td>
+            <td style="padding:12px;text-align:center;">150</td><td style="padding:12px;text-align:center;">200</td><td style="padding:12px;text-align:center;">150</td><td style="padding:12px;text-align:center;">1.7</td><td style="padding:12px;text-align:center;">1.7</td><td style="padding:12px;text-align:center;">2M</td>
+          </tr>
+          <tr>
+            <td style="padding:12px 18px;color:#b44fff;font-weight:700;">💜 Purple Heart</td>
+            <td style="padding:12px;text-align:center;">300</td><td style="padding:12px;text-align:center;">400</td><td style="padding:12px;text-align:center;">350</td><td style="padding:12px;text-align:center;">3.7</td><td style="padding:12px;text-align:center;">3.7</td><td style="padding:12px;text-align:center;">3M</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     PAGE: JAVA
+══════════════════════════════ -->
+<div class="page" id="page-java">
+  <div class="section">
+    <div class="pixel-deco">⛏️</div>
+    <div class="section-title">MINECRAFT JAVA EDITION</div>
+    <div class="section-sub">Official Minecraft Java Launcher — full game access</div>
+    <div class="big-grid" style="max-width:700px;margin:0 auto;">
+      <div class="big-card" style="--card-accent:#00ff41;">
+        <div class="big-card-icon">⛏️</div>
+        <div class="big-card-name">JAVA EDITION LAUNCHER</div>
+        <div class="big-card-desc">Legit Official Minecraft Java Edition. Full access, multiplayer enabled. Delivered via Discord DM after purchase.</div>
+        <div class="price-table">
+          <div class="price-row"><span class="price-currency">🇮🇳 INR</span><span class="price-value dyn" data-inr="500" data-pkr="650" data-bdt="550" data-usd="5.5" data-ltc="5.5" data-owo="5M">500</span></div>
+        </div>
+        <a href="https://discord.gg/ZQrmzTDk" target="_blank" class="btn" style="width:100%;justify-content:center;">Purchase on Discord →</a>
+      </div>
+      <div class="big-card" style="--card-accent:#3ddc84;text-align:center;">
+        <div style="font-size:32px;margin-bottom:14px;">✅</div>
+        <div class="big-card-name" style="margin-bottom:14px;">WHAT YOU GET</div>
+        <div style="text-align:left;display:flex;flex-direction:column;gap:10px;color:var(--text-dim);font-size:15px;">
+          <div>⛏ Full Minecraft Java Edition access</div>
+          <div>🌐 Online multiplayer enabled</div>
+          <div>📦 Mod support (Forge/Fabric)</div>
+          <div>⚡ Instant delivery via Discord DM</div>
+          <div>💬 Support included</div>
+        </div>
+      </div>
+    </div>
+    <!-- All currencies -->
+    <div style="margin-top:36px;max-width:700px;margin-left:auto;margin-right:auto;background:var(--card-bg);border:2px solid var(--border);border-radius:6px;padding:24px;">
+      <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--text-dim);margin-bottom:16px;">ALL CURRENCY PRICES</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;">
+        <div style="background:rgba(0,255,65,.04);border:1px solid var(--border);border-radius:4px;padding:12px;text-align:center;"><div style="color:var(--text-dim);font-size:13px;">🇮🇳 INR</div><div style="font-family:'VT323',monospace;font-size:26px;color:#fff;">500</div></div>
+        <div style="background:rgba(0,255,65,.04);border:1px solid var(--border);border-radius:4px;padding:12px;text-align:center;"><div style="color:var(--text-dim);font-size:13px;">🇵🇰 PKR</div><div style="font-family:'VT323',monospace;font-size:26px;color:#fff;">650</div></div>
+        <div style="background:rgba(0,255,65,.04);border:1px solid var(--border);border-radius:4px;padding:12px;text-align:center;"><div style="color:var(--text-dim);font-size:13px;">🇧🇩 BDT</div><div style="font-family:'VT323',monospace;font-size:26px;color:#fff;">550</div></div>
+        <div style="background:rgba(0,255,65,.04);border:1px solid var(--border);border-radius:4px;padding:12px;text-align:center;"><div style="color:var(--text-dim);font-size:13px;">💵 USD</div><div style="font-family:'VT323',monospace;font-size:26px;color:#fff;">5.5</div></div>
+        <div style="background:rgba(0,255,65,.04);border:1px solid var(--border);border-radius:4px;padding:12px;text-align:center;"><div style="color:var(--text-dim);font-size:13px;">🔷 LTC</div><div style="font-family:'VT323',monospace;font-size:26px;color:#fff;">5.5</div></div>
+        <div style="background:rgba(0,255,65,.04);border:1px solid var(--border);border-radius:4px;padding:12px;text-align:center;"><div style="color:var(--text-dim);font-size:13px;">🐧 OwO</div><div style="font-family:'VT323',monospace;font-size:26px;color:#fff;">5M</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     PAGE: NITRO
+══════════════════════════════ -->
+<div class="page" id="page-nitro">
+  <div class="section">
+    <div class="pixel-deco">💎</div>
+    <div class="section-title">DISCORD NITRO BOOST</div>
+    <div class="section-sub">Boost your server — choose 1 Month or 1 Year</div>
+    <div class="big-grid" style="max-width:800px;margin:0 auto;">
+
+      <!-- 1 Month -->
+      <div class="big-card" style="--card-accent:#7289da;">
+        <div class="big-card-icon">🚀</div>
+        <div class="big-card-name">NITRO BOOST — 1 MONTH</div>
+        <div class="big-card-desc">1 server boost for 1 full month. Delivered via Discord DM after purchase.</div>
+        <div class="price-table">
+          <div class="price-row"><span class="price-currency">🇮🇳 INR</span><span class="price-value dyn" data-inr="200" data-pkr="250" data-bdt="250" data-usd="2.5" data-ltc="2.5" data-owo="2M">200</span></div>
+        </div>
+        <a href="https://discord.gg/ZQrmzTDk" target="_blank" class="btn" style="width:100%;justify-content:center;background:var(--nitro);border-color:var(--nitro);color:#fff;">Purchase →</a>
+      </div>
+
+      <!-- 1 Year -->
+      <div class="big-card" style="--card-accent:#7289da;">
+        <div class="big-card-icon">⭐</div>
+        <div class="big-card-name">NITRO BOOST — 1 YEAR</div>
+        <div class="big-card-desc">1 server boost for a full year. Best value! Delivered via Discord DM.</div>
+        <div class="price-table">
+          <div class="price-row"><span class="price-currency">🇮🇳 INR</span><span class="price-value dyn" data-inr="700" data-pkr="750" data-bdt="750" data-usd="7.5" data-ltc="7.5" data-owo="7M">700</span></div>
+        </div>
+        <a href="https://discord.gg/ZQrmzTDk" target="_blank" class="btn" style="width:100%;justify-content:center;background:var(--nitro);border-color:var(--nitro);color:#fff;">Purchase →</a>
+      </div>
+
+    </div>
+    <!-- All currencies comparison -->
+    <div style="margin-top:36px;max-width:800px;margin-left:auto;margin-right:auto;background:var(--card-bg);border:2px solid var(--border);border-radius:6px;overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:15px;">
+        <thead>
+          <tr style="border-bottom:2px solid var(--border);">
+            <th style="padding:14px 18px;text-align:left;font-family:'Press Start 2P',monospace;font-size:8px;color:var(--text-dim);">PLAN</th>
+            <th style="padding:14px;color:var(--text-dim);">🇮🇳 INR</th><th style="padding:14px;color:var(--text-dim);">🇵🇰 PKR</th>
+            <th style="padding:14px;color:var(--text-dim);">🇧🇩 BDT</th><th style="padding:14px;color:var(--text-dim);">💵 USD</th>
+            <th style="padding:14px;color:var(--text-dim);">🔷 LTC</th><th style="padding:14px;color:var(--text-dim);">🐧 OwO</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:12px 18px;color:var(--nitro);font-weight:700;">🚀 1 Month</td>
+            <td style="padding:12px;text-align:center;">200</td><td style="padding:12px;text-align:center;">250</td><td style="padding:12px;text-align:center;">250</td><td style="padding:12px;text-align:center;">2.5</td><td style="padding:12px;text-align:center;">2.5</td><td style="padding:12px;text-align:center;">2M</td>
+          </tr>
+          <tr>
+            <td style="padding:12px 18px;color:var(--gold);font-weight:700;">⭐ 1 Year</td>
+            <td style="padding:12px;text-align:center;">700</td><td style="padding:12px;text-align:center;">750</td><td style="padding:12px;text-align:center;">750</td><td style="padding:12px;text-align:center;">7.5</td><td style="padding:12px;text-align:center;">7.5</td><td style="padding:12px;text-align:center;">7M</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     PAGE: CREDIT CARD
+══════════════════════════════ -->
+<div class="page" id="page-credit">
+  <div class="section">
+    <div class="pixel-deco">💳</div>
+    <div class="section-title">VIRTUAL CREDIT CARD</div>
+    <div class="section-sub">Great for online purchases & game top-ups</div>
+    <div class="big-grid" style="max-width:750px;margin:0 auto;">
+      <div class="big-card" style="--card-accent:#ffd700;">
+        <div class="big-card-icon">💳</div>
+        <div class="big-card-name">VIRTUAL CREDIT CARD</div>
+        <div class="big-card-desc">Virtual card delivered via Discord. Use for online purchases, game top-ups, subscriptions & more.</div>
+        <div class="price-table">
+          <div class="price-row"><span class="price-currency">🇮🇳 INR</span><span class="price-value dyn" data-inr="50" data-pkr="70" data-bdt="60" data-usd="0.5" data-ltc="0.5" data-owo="500K">50</span></div>
+        </div>
+        <a href="https://discord.gg/ZQrmzTDk" target="_blank" class="btn" style="width:100%;justify-content:center;background:var(--gold);border-color:var(--gold);color:#000;">Purchase on Discord →</a>
+      </div>
+      <div class="big-card" style="--card-accent:#ffd700;">
+        <div class="big-card-icon">✨</div>
+        <div class="big-card-name" style="margin-bottom:14px;">WHAT YOU GET</div>
+        <div style="display:flex;flex-direction:column;gap:10px;color:var(--text-dim);font-size:15px;">
+          <div>💳 Virtual card details</div>
+          <div>🔒 Secure & instant delivery</div>
+          <div>🛒 Use anywhere online</div>
+          <div>🎮 Game top-ups & subscriptions</div>
+          <div>💬 Discord support included</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:36px;max-width:750px;margin-left:auto;margin-right:auto;background:var(--card-bg);border:2px solid var(--border);border-radius:6px;padding:24px;">
+      <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:var(--text-dim);margin-bottom:16px;">ALL CURRENCY PRICES</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;">
+        <div style="background:rgba(255,215,0,.04);border:1px solid var(--border);border-radius:4px;padding:12px;text-align:center;"><div style="color:var(--text-dim);font-size:13px;">🇮🇳 INR</div><div style="font-family:'VT323',monospace;font-size:26px;color:#fff;">50</div></div>
+        <div style="background:rgba(255,215,0,.04);border:1px solid var(--border);border-radius:4px;padding:12px;text-align:center;"><div style="color:var(--text-dim);font-size:13px;">🇵🇰 PKR</div><div style="font-family:'VT323',monospace;font-size:26px;color:#fff;">70</div></div>
+        <div style="background:rgba(255,215,0,.04);border:1px solid var(--border);border-radius:4px;padding:12px;text-align:center;"><div style="color:var(--text-dim);font-size:13px;">🇧🇩 BDT</div><div style="font-family:'VT323',monospace;font-size:26px;color:#fff;">60</div></div>
+        <div style="background:rgba(255,215,0,.04);border:1px solid var(--border);border-radius:4px;padding:12px;text-align:center;"><div style="color:var(--text-dim);font-size:13px;">💵 USD</div><div style="font-family:'VT323',monospace;font-size:26px;color:#fff;">0.5</div></div>
+        <div style="background:rgba(255,215,0,.04);border:1px solid var(--border);border-radius:4px;padding:12px;text-align:center;"><div style="color:var(--text-dim);font-size:13px;">🔷 LTC</div><div style="font-family:'VT323',monospace;font-size:26px;color:#fff;">0.5</div></div>
+        <div style="background:rgba(255,215,0,.04);border:1px solid var(--border);border-radius:4px;padding:12px;text-align:center;"><div style="color:var(--text-dim);font-size:13px;">🐧 OwO</div><div style="font-family:'VT323',monospace;font-size:26px;color:#fff;">500K</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     PAGE: CONTACT
+══════════════════════════════ -->
+<div class="page" id="page-contact">
+  <div class="section">
+    <div class="pixel-deco">💬</div>
+    <div class="section-title">CONTACT & SUPPORT</div>
+    <div class="section-sub">All support & purchases handled via Discord</div>
+    <div class="contact-grid">
+
+      <div class="contact-card" style="--card-accent:#7289da;">
+        <div class="contact-icon">🎮</div>
+        <div class="contact-title">JOIN OUR DISCORD</div>
+        <div class="contact-desc">Main hub for all purchases, support and updates. Join us and DM an admin to order.</div>
+        <a href="https://discord.gg/ZQrmzTDk" target="_blank" class="contact-btn" style="border-color:var(--nitro);color:var(--nitro);background:rgba(114,137,218,.1);">Join Discord Server</a>
+      </div>
+
+      <div class="contact-card" style="--card-accent:#00ff41;">
+        <div class="contact-icon">⚡</div>
+        <div class="contact-title">HOW TO ORDER</div>
+        <div class="contact-desc">Join the Discord → Go to #orders channel → DM Steno_Gaming → Pay & Receive!</div>
+        <a href="https://discord.gg/ZQrmzTDk" target="_blank" class="contact-btn" style="border-color:var(--accent);color:var(--accent);background:rgba(57,255,20,.08);">Start Order</a>
+      </div>
+
+      <div class="contact-card" style="--card-accent:#ffd700;">
+        <div class="contact-icon">🕐</div>
+        <div class="contact-title">RESPONSE TIME</div>
+        <div class="contact-desc">We typically respond within a few hours. Join the Discord and ping Steno_Gaming for fastest response.</div>
+        <a href="https://discord.gg/ZQrmzTDk" target="_blank" class="contact-btn" style="border-color:var(--gold);color:var(--gold);background:rgba(255,215,0,.08);">Ping Us</a>
+      </div>
+
+    </div>
+
+    <!-- Discord live widget -->
+    <div style="max-width:500px;margin:0 auto;background:var(--card-bg);border:2px solid var(--nitro);border-radius:8px;padding:30px;text-align:center;">
+      <div style="font-size:40px;margin-bottom:12px;">🎮</div>
+      <div style="font-family:'Press Start 2P',monospace;font-size:10px;color:#fff;margin-bottom:8px;">STENO MC SELLERS</div>
+      <div style="color:var(--text-dim);font-size:14px;margin-bottom:20px;">Official Discord Community</div>
+      <div class="dc-live" style="justify-content:center;margin-bottom:20px;">
+        <div class="dot"></div>
+        <span>Members:</span>
+        <span class="dc-count" id="dc-member-count2">Loading...</span>
+      </div>
+      <a href="https://discord.gg/ZQrmzTDk" target="_blank" class="btn btn-discord" style="width:100%;justify-content:center;">🎮 Join discord.gg/ZQrmzTDk</a>
+    </div>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="logo-f">⛏ <span style="color:var(--gold)">Steno</span> MC Sellers</div>
+  All purchases via Discord: <a href="https://discord.gg/ZQrmzTDk" target="_blank">discord.gg/ZQrmzTDk</a><br><br>
+  <span style="font-size:12px;opacity:.4;">Not affiliated with Mojang Studios or Discord Inc. • Steno_Gaming [WAMU]</span>
+</footer>
+
+<script>
+// ── CURSOR ──
+const dot = document.getElementById('cursorDot');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';});
+(function animRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing);})();
+document.querySelectorAll('a,button,.card,.big-card,.cur-btn,.nav-links li a').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ring.style.width='52px';ring.style.height='52px';ring.style.borderColor='var(--gold)';dot.style.background='var(--gold)';});
+  el.addEventListener('mouseleave',()=>{ring.style.width='36px';ring.style.height='36px';ring.style.borderColor='var(--accent)';dot.style.background='var(--accent)';});
+});
+
+// ── PAGE ROUTING ──
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const nb=document.getElementById('nav-'+name);
+  if(nb)nb.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── CURRENCY SWITCHER ──
+let curCurrency='INR';
+const curLabels={INR:'🇮🇳 INR',PKR:'🇵🇰 PKR',BDT:'🇧🇩 BDT',USD:'💵 USD',LTC:'🔷 LTC',OwO:'🐧 OwO'};
+function setCurrency(cur,flag){
+  curCurrency=cur;
+  document.querySelectorAll('.cur-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.price-value.dyn').forEach(el=>{
+    const key='data-'+cur.toLowerCase();
+    const val=el.getAttribute(key)||el.getAttribute('data-inr');
+    el.textContent=val;
+  });
+  document.querySelectorAll('.price-currency').forEach(el=>{
+    el.textContent=curLabels[cur];
+  });
+}
+
+// ── DISCORD MEMBER COUNT ──
+async function fetchDCMembers(){
+  try{
+    const r=await fetch('https://discord.com/api/v9/invites/ZQrmzTDk?with_counts=true');
+    const d=await r.json();
+    const count=d.approximate_member_count||'—';
+    document.querySelectorAll('.dc-count').forEach(el=>el.textContent=count.toLocaleString());
+  }catch(e){
+    document.querySelectorAll('.dc-count').forEach(el=>el.textContent='Join Us!');
+  }
+}
+fetchDCMembers();
+
+// ── NITRO TABS ──
+function switchNitro(plan,tab){
+  document.querySelectorAll('.nitro-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nitro-prices').forEach(p=>p.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById('nitro-'+plan).classList.add('active');
+}
+</script>
+</body>
+</html>
